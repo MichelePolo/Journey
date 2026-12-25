@@ -1,55 +1,142 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ title }} | Michele Polo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <title>{{ title }} — Michele Polo · Journey</title>
+  <meta name="description" content="{{ subtitle or 'Appunti, saggi e quaderni tecnici sullo sviluppo software nell’epoca dell’Intelligenza Artificiale, scritti a Verona da Michele Polo.' }}">
+
+  {# Inizializzazione istantanea del tema per evitare flash cromatici #}
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var forced = params.get("theme");
+        var saved = forced || localStorage.getItem("journey-theme-v3") || "light";
+        document.documentElement.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
+      } catch (_) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/assets/styles.css' | url }}">
 </head>
-<body class="min-h-screen relative selection:bg-blue-500/30">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Ambient Background Blobs -->
-  <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-    <div class="blob-blue absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-blue-500/20 blur-[120px]"></div>
-    <div class="blob-indigo absolute bottom-[10%] right-[-5%] w-[35%] h-[35%] rounded-full bg-indigo-500/20 blur-[120px]"></div>
-    <div class="blob-slate absolute top-[20%] right-[15%] w-[20%] h-[20%] rounded-full bg-slate-400/10 blur-[100px]"></div>
-  </div>
+  {% block progress %}{% endblock %}
 
-  <!-- Navbar -->
-  <nav class="navbar fixed top-0 left-0 right-0 z-50 flex justify-center p-6">
-    <div class="glass px-6 py-3 rounded-full flex items-center gap-8 text-sm font-medium shadow-lg shadow-black/20">
-      <a href="{{ '/' | url }}" class="flex items-center gap-3 hover:text-blue-300 transition-colors">
+  {# ─── Testata Editoriale Essenziale ─────────────────────────────────────── #}
+  <header class="masthead sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-6 h-18 flex items-center justify-between gap-4">
+
+      {# Identità Autore #}
+      <a href="{{ '/' | url }}" class="flex items-center gap-3 no-underline group">
         <img
           src="{{ '/assets/avatar.png' | url }}"
           alt="Michele Polo"
-          class="w-7 h-7 rounded-full border border-white/20"
+          class="w-8 h-8 rounded-full object-cover border border-strong shrink-0"
         />
-        <span>Michele Polo</span>
+        <span class="font-editorial font-medium text-lg text-ink group-hover:text-accent transition-colors">
+          Michele Polo
+        </span>
       </a>
-      <div class="h-4 w-[1px] bg-white/10 hidden md:block"></div>
-      <div class="hidden md:flex items-center gap-6 text-slate-300">
-        <a href="{{ '/blog/' | url }}" class="hover:text-white transition-colors">Blog</a>
-        <a href="{% if page.url == '/' %}#about{% else %}{{ '/' | url }}#about{% endif %}" class="hover:text-white transition-colors">Chi sono</a>
-        <a href="{{ '/colofone/' | url }}" class="hover:text-white transition-colors">Colofone</a>
-        <a href="https://github.com/MichelePolo" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">GitHub</a>
+
+      {# Navigazione Desktop #}
+      <div class="hidden md:flex items-center gap-8">
+        <nav aria-label="Navigazione principale" class="flex items-center gap-8">
+          <a href="{{ '/blog/' | url }}"
+             class="masthead-link"
+             {% if page.url == '/blog/' or '/posts/' in page.url or '/tags/' in page.url %}aria-current="page"{% endif %}>
+            Blog
+          </a>
+          <a href="{% if page.url == '/' %}#quaderni{% else %}{{ '/' | url }}#quaderni{% endif %}"
+             class="masthead-link">
+            Quaderni
+          </a>
+          <a href="{{ '/colofone/' | url }}"
+             class="masthead-link"
+             {% if page.url == '/colofone/' %}aria-current="page"{% endif %}>
+            Colofone
+          </a>
+          <a href="https://github.com/MichelePolo"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="masthead-link">
+            GitHub
+          </a>
+        </nav>
+
+        <div class="h-4 w-px bg-[var(--border-hairline)]"></div>
+
+        {# Selettore Tema Carta / Notte #}
+        <button type="button"
+                data-theme-toggle
+                aria-pressed="false"
+                aria-label="Cambia modalità di lettura Carta o Notte"
+                class="theme-toggle">
+          <svg data-icon-light width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg data-icon-dark class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span data-theme-label>Carta</span>
+        </button>
+      </div>
+
+      {# Controlli Mobile (Tema + Hamburger) #}
+      <div class="flex md:hidden items-center gap-2.5">
+        <button type="button"
+                data-theme-toggle
+                aria-pressed="false"
+                aria-label="Cambia modalità di lettura Carta o Notte"
+                class="theme-toggle">
+          <svg data-icon-light width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg data-icon-dark class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span data-theme-label>Carta</span>
+        </button>
+
+        <button type="button"
+                data-mobile-menu-toggle
+                aria-expanded="false"
+                aria-controls="mobile-nav-drawer"
+                aria-label="Apri menu di navigazione"
+                class="p-2 rounded border border-hairline text-ink-secondary hover:text-ink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>
+        </button>
       </div>
     </div>
-  </nav>
 
-  <main class="relative z-10 max-w-5xl mx-auto px-6 pt-32 pb-24">
+    {# Cassetto Navigazione Mobile #}
+    <div id="mobile-nav-drawer"
+         data-mobile-menu
+         class="hidden md:hidden border-t border-hairline bg-paper px-6 py-4">
+      <nav aria-label="Navigazione mobile" class="flex flex-col gap-3 text-sm">
+        <a href="{{ '/blog/' | url }}" class="py-1.5 font-medium text-ink no-underline hover:text-accent">Blog</a>
+        <a href="{{ '/' | url }}#quaderni" class="py-1.5 font-medium text-ink no-underline hover:text-accent">Quaderni</a>
+        <a href="{{ '/colofone/' | url }}" class="py-1.5 font-medium text-ink no-underline hover:text-accent">Colofone</a>
+        <a href="https://github.com/MichelePolo" target="_blank" rel="noopener noreferrer" class="py-1.5 font-medium text-ink-secondary no-underline hover:text-accent">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  {# ─── Contenuto Principale ──────────────────────────────────────────────── #}
+  <main class="flex-1 w-full max-w-5xl mx-auto px-6 pt-12 pb-24">
     {% block content %}
       {{ content | safe }}
     {% endblock %}
   </main>
 
-  <footer class="relative z-10 border-t border-white/5 py-12 text-center text-slate-500 text-sm">
-    <p>&copy; {% year %} Michele Polo. Built with passion and AI.</p>
+  {# ─── Piede Essenziale ──────────────────────────────────────────────────── #}
+  <footer class="w-full max-w-5xl mx-auto px-6 py-12 border-t border-hairline">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink-muted">
+      <p>&copy; {% year %} Michele Polo · Verona</p>
+      <div class="flex items-center gap-6">
+        <a href="{{ '/colofone/' | url }}" class="no-underline hover:text-accent transition-colors">Colofone</a>
+        <a href="https://github.com/MichelePolo" target="_blank" rel="noopener noreferrer" class="no-underline hover:text-accent transition-colors">GitHub</a>
+        <a href="https://x.com/giappone" target="_blank" rel="noopener noreferrer" class="no-underline hover:text-accent transition-colors">X</a>
+      </div>
+    </div>
   </footer>
 
-  <!-- GSAP -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
-  <script src="{{ '/assets/js/animations.js' | url }}"></script>
+  <script src="{{ '/assets/js/editorial.js' | url }}" defer></script>
 </body>
 </html>
